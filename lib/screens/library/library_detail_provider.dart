@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pudding/models/pudding_filters.dart';
 import 'package:pudding/screens/library/user_views_provider.dart';
 import 'package:pudding/services/di.dart';
+import 'package:pudding/utils/jellyfin_view_extension.dart';
 
 class LibraryNotifier extends AsyncNotifier<LibraryData> {
   final limit = 50;
@@ -46,7 +47,7 @@ class LibraryNotifier extends AsyncNotifier<LibraryData> {
     final (res, next) = await (
       client.items.list(
         parentId: id,
-        excludeItemTypes: [JellyfinItemKind.folder],
+        excludeItemTypes: _exludeItemTypes(lib),
         includeItemTypes: _includeItemTypes(lib),
         limit: limit ?? this.limit,
         officialRatings: applied.parentalRating,
@@ -54,6 +55,7 @@ class LibraryNotifier extends AsyncNotifier<LibraryData> {
         genres: applied.genres,
         years: applied.years,
         tags: applied.tags,
+        recursive: !lib.isHomevideos,
         fields: [],
       ),
 
@@ -188,6 +190,14 @@ class LibraryNotifier extends AsyncNotifier<LibraryData> {
     final res = await client.filter.legacy(parentId: id);
 
     return PuddingFilters.fromLegacyJelly(res);
+  }
+
+  List<JellyfinItemKind> _exludeItemTypes(JellyfinView view) {
+    if (view.isHomevideos) {
+      return [];
+    } else {
+      return [JellyfinItemKind.folder];
+    }
   }
 
   List<JellyfinItemKind> _includeItemTypes(JellyfinView view) {

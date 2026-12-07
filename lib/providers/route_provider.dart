@@ -4,6 +4,7 @@ import 'package:go_transitions/go_transitions.dart';
 import 'package:pudding/screens/auth/auth_provider.dart';
 import 'package:pudding/screens/auth/auth_screen.dart';
 import 'package:pudding/screens/detail_screens/collection_detail/collection_detail_screen.dart';
+import 'package:pudding/screens/detail_screens/folder_detail/folder_detail_screen.dart';
 import 'package:pudding/screens/detail_screens/movie_detail/movies_detail_screen.dart';
 import 'package:pudding/screens/home/home.dart';
 import 'package:pudding/screens/library/library_detail_screen.dart';
@@ -72,6 +73,14 @@ final routeProvider = Provider<GoRouter>(
         path: '/movie/:movieId',
         builder: (context, state) => MovieDetailScreen(
           id: state.pathParameters['movieId']!,
+        ),
+        pageBuilder: GoTransitions.fade.call,
+      ),
+      GoRoute(
+        name: 'Home video and photo details',
+        path: '/homeVideo/:id',
+        builder: (context, state) => FolderDetailScreen(
+          id: state.pathParameters['id']!,
         ),
         pageBuilder: GoTransitions.fade.call,
       ),

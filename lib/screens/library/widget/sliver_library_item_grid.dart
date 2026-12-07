@@ -5,13 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:forui_phosphor/forui_phosphor.dart';
-import 'package:go_router/go_router.dart';
 import 'package:morphnext/morphnext.dart';
 import 'package:pudding/const/const.dart';
 import 'package:pudding/models/jelly_filter.dart';
 import 'package:pudding/providers/settings_provider.dart';
 import 'package:pudding/screens/library/library_detail_provider.dart';
-import 'package:pudding/utils/jellyfin_item_extensions.dart';
+import 'package:pudding/utils/jellyfin_item_navigator.dart';
 import 'package:pudding/widgets/detail_slivers/sliver_section.dart';
 import 'package:pudding/widgets/focused_menu/menu_items.dart';
 import 'package:pudding/widgets/media_card.dart';
@@ -107,17 +106,7 @@ class _SliverLibraryItemGridState extends ConsumerState<SliverLibraryItemGrid> {
               item: item,
               imageType: prefs.imageType(widget.id),
               onPressed: () {
-                if (item.isSeries) {
-                  context.push('/show/${item.id}');
-                }
-
-                if (item.isMovie) {
-                  context.push('/movie/${item.id}');
-                }
-
-                if (item.isBoxsets) {
-                  context.push('/collection/${item.id}');
-                }
+                item.push(context, shouldReplace: false);
               },
             );
           },
