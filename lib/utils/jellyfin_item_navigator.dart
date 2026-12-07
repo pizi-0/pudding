@@ -21,6 +21,8 @@ extension JellyItemNavigator on JellyfinItem {
       return '/show/$seriesId';
     } else if (isBoxsets) {
       return '/collection/$id';
+    } else if (isFolder) {
+      return '/homeVideo/$id';
     } else {
       return '/home';
     }
