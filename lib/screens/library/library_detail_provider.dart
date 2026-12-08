@@ -23,6 +23,8 @@ class LibraryNotifier extends AsyncNotifier<LibraryData> {
 
   Future<void> refresh() async {
     if (state.hasValue) {
+      print('Refresh: ${state.value?.filters.isEmpty}');
+
       state = AsyncLoading();
       state = await AsyncValue.guard(() async {
         final currentState = state.value;
@@ -55,7 +57,8 @@ class LibraryNotifier extends AsyncNotifier<LibraryData> {
         genres: applied.genres,
         years: applied.years,
         tags: applied.tags,
-        recursive: !lib.isHomevideos,
+        recursive:
+            !lib.isHomevideos || (lib.isHomevideos && applied.isNotEmpty),
         fields: [],
       ),
 
@@ -115,7 +118,7 @@ class LibraryNotifier extends AsyncNotifier<LibraryData> {
       final res = await client.items.list(
         parentId: id,
         startIndex: current.items.length,
-        excludeItemTypes: [JellyfinItemKind.folder],
+        excludeItemTypes: _exludeItemTypes(lib),
         includeItemTypes: _includeItemTypes(lib),
         officialRatings: applied.parentalRating,
         filters: applied.filters.map((f) => JellyfinItemFilter(f)).toList(),
@@ -123,6 +126,8 @@ class LibraryNotifier extends AsyncNotifier<LibraryData> {
         years: applied.years,
         tags: applied.tags,
         limit: limit,
+        recursive:
+            !lib.isHomevideos || (lib.isHomevideos && applied.isNotEmpty),
         fields: [],
       );
 
@@ -194,7 +199,11 @@ class LibraryNotifier extends AsyncNotifier<LibraryData> {
 
   List<JellyfinItemKind> _exludeItemTypes(JellyfinView view) {
     if (view.isHomevideos) {
-      return [];
+      if (state.value?.filters.isNotEmpty ?? false) {
+        return [JellyfinItemKind.folder];
+      } else {
+        return [];
+      }
     } else {
       return [JellyfinItemKind.folder];
     }
