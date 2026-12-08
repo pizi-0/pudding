@@ -7,6 +7,8 @@ import 'package:pudding/screens/detail_screens/folder_detail/model/folder_screen
 import '../../../../services/di.dart';
 
 class FolderStateNotifier extends AsyncNotifier<FolderScreenState> {
+  final limit = 50;
+
   final client = services<JellyfinClient>();
 
   final String id;
@@ -44,12 +46,41 @@ class FolderStateNotifier extends AsyncNotifier<FolderScreenState> {
   }
 
   Future<List<JellyfinItem>> getItems() async {
-    final res = await client.items.list(
-      parentId: id,
-      recursive: false,
-    );
+    state = await AsyncValue.guard(() async {
+      final current = state.value!;
 
-    return res.items;
+      final res = await client.items.list(
+        parentId: id,
+        limit: limit,
+        recursive: false,
+      );
+
+      return current.copyWith(items: res.items);
+    });
+
+    return state.value?.items ?? [];
+  }
+
+  Future<void> getMore() async {
+    if (state is AsyncLoading) return;
+
+    state = AsyncLoading();
+
+    state = await AsyncValue.guard(() async {
+      final current = state.value!;
+
+      final items = current.items;
+      final res = await client.items.list(
+        parentId: id,
+        limit: limit,
+        startIndex: current.items.length,
+        recursive: false,
+      );
+
+      return current.copyWith(
+        items: [...items, ...res.items],
+      );
+    });
   }
 }
 

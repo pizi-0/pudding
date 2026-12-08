@@ -17,6 +17,10 @@ class FolderDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
+  bool all = false;
+  bool manualRefresh = false;
+  bool retried = false;
+
   @override
   Widget build(BuildContext context) {
     final folderAsync = ref.watch(folderStateProvider(widget.id));
@@ -28,10 +32,28 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
             Text(folderAsync.value!.folder?.name ?? 'Folder'),
         ],
       ),
+      onscroll: (n) {
+        _fetchMore(n);
+        return true;
+      },
       sliverBuilder: (context, controller) => folderAsync.when(
+        skipLoadingOnReload: true,
         loading: () => [SliverLoader(id: widget.id)],
         error: (error, stackTrace) => [SliverError(error: error.toString())],
         data: (f) {
+          print(f.folder?.childCount);
+          final libs = f.items;
+          all = libs.length == f.folder?.childCount;
+          retried = false;
+
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            manualRefresh = false;
+
+            if (!all && controller.position.maxScrollExtent == 0) {
+              ref.read(folderStateProvider(widget.id).notifier).getMore();
+            }
+          });
+
           return [
             SliverItemGrid(
               viewType: .thumb,
@@ -41,5 +63,16 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
         },
       ),
     );
+  }
+
+  void _fetchMore(ScrollUpdateNotification noti) {
+    final max = noti.metrics.maxScrollExtent;
+    final current = noti.metrics.pixels;
+
+    if (!all) {
+      if ((current / max > 0.6) || max == 0) {
+        ref.read(folderStateProvider(widget.id).notifier).getMore();
+      }
+    }
   }
 }
