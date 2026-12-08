@@ -41,7 +41,6 @@ class _FolderDetailScreenState extends ConsumerState<FolderDetailScreen> {
         loading: () => [SliverLoader(id: widget.id)],
         error: (error, stackTrace) => [SliverError(error: error.toString())],
         data: (f) {
-          print(f.folder?.childCount);
           final libs = f.items;
           all = libs.length == f.folder?.childCount;
           retried = false;

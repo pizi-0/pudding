@@ -23,8 +23,6 @@ class LibraryNotifier extends AsyncNotifier<LibraryData> {
 
   Future<void> refresh() async {
     if (state.hasValue) {
-      print('Refresh: ${state.value?.filters.isEmpty}');
-
       state = AsyncLoading();
       state = await AsyncValue.guard(() async {
         final currentState = state.value;
