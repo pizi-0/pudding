@@ -128,15 +128,18 @@ class _TvshowDetailState extends ConsumerState<TvshowDetail> {
                 key: collectionKey,
                 items: tv.collections,
               ),
-            SliverPeople(
-              key: peopleKey,
-              media: tv.tvshow!,
-              altMedia: tv.selectedSeason,
-            ),
-            SliverSimilar(
-              key: similarKey,
-              items: tv.similars,
-            ),
+            if ((tv.tvshow?.people.isNotEmpty ?? false) ||
+                (tv.selectedSeason?.people.isNotEmpty ?? false))
+              SliverPeople(
+                key: peopleKey,
+                media: tv.tvshow!,
+                altMedia: tv.selectedSeason,
+              ),
+            if (tv.similars.isNotEmpty)
+              SliverSimilar(
+                key: similarKey,
+                items: tv.similars,
+              ),
           ];
         },
       ),
@@ -151,8 +154,10 @@ class _TvshowDetailState extends ConsumerState<TvshowDetail> {
         (extrasKey, 'Special features', FPhosphorBoldIcons.cookie),
       if (state.collections.isNotEmpty)
         (collectionKey, 'Collections', FPhosphorBoldIcons.package),
-      (peopleKey, 'Cast & Crew', FPhosphorBoldIcons.user),
-      (similarKey, 'More', FPhosphorBoldIcons.starFour),
+      if (state.tvshow?.people.isNotEmpty ?? false)
+        (peopleKey, 'Cast & Crew', FPhosphorBoldIcons.user),
+      if (state.similars.isNotEmpty)
+        (similarKey, 'More', FPhosphorBoldIcons.starFour),
     ];
 
     setState(() {});

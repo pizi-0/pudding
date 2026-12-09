@@ -125,9 +125,11 @@ class _ShowsDetailScreensState extends ConsumerState<MovieDetailScreen> {
                 items: m.collections,
               ),
 
-            SliverPeople(key: peopleKey, media: m.movie!),
+            if (m.peoples.isNotEmpty)
+              SliverPeople(key: peopleKey, media: m.movie!),
 
-            SliverSimilar(key: similarKey, items: m.similars),
+            if (m.similars.isNotEmpty)
+              SliverSimilar(key: similarKey, items: m.similars),
           ];
         },
       ),
@@ -143,7 +145,8 @@ class _ShowsDetailScreensState extends ConsumerState<MovieDetailScreen> {
         (extrasKey, 'Special features', FPhosphorBoldIcons.cookie),
       if (state.collections.isNotEmpty)
         (collectionsKey, 'Collections', FPhosphorBoldIcons.package),
-      (peopleKey, 'Cast & Crew', FPhosphorBoldIcons.user),
+      if (state.movie?.people.isNotEmpty ?? false)
+        (peopleKey, 'Cast & Crew', FPhosphorBoldIcons.user),
       (similarKey, 'More', FPhosphorBoldIcons.starFour),
     ];
 
