@@ -117,46 +117,19 @@ class _MediaCardState extends State<MediaCard> {
                                       duration: kDefaultAnimationDuration,
                                       alignment: .bottomCenter,
                                       scale: hover ? 1.01 : 1,
-                                      child: CachedNetworkImage(
+                                      child: MediaImage(
                                         cacheKey: item.isPlaceholder
                                             ? item.logoTag
                                             : item.getImageTag(type: imageType),
-                                        disablePlaceholderOnCacheHit: false,
-                                        memCacheHeight: height.ceil(),
-                                        fit: item.isPlaceholder
-                                            ? .contain
-                                            : .cover,
-                                        imageBuilder: (context, imageProvider) {
-                                          if (item.isPlaceholder) {
-                                            return Padding(
-                                              padding: const EdgeInsets.all(
-                                                8.0,
-                                              ),
-                                              child: Image(
-                                                image: imageProvider,
-                                                fit: .contain,
-                                              ),
-                                            );
-                                          } else {
-                                            return Image(
-                                              image: imageProvider,
-                                              fit: .cover,
-                                            );
-                                          }
-                                        },
                                         imageUrl: item.isPlaceholder
                                             ? item.getLogo()
                                             : item.getImage(type: imageType),
-                                        errorBuilder:
-                                            (
-                                              context,
-                                              error,
-                                              stackTrace,
-                                            ) => Center(
-                                              child: Icon(
-                                                FPhosphorBoldIcons.imageBroken,
-                                              ),
-                                            ),
+                                        maxHeight: height.ceil(),
+                                        errorWidget: Center(
+                                          child: Icon(
+                                            FPhosphorBoldIcons.imageBroken,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -453,6 +426,82 @@ class ProgressIndicator extends ConsumerWidget {
       child: item.isResumable
           ? FDeterminateProgress(value: progress)
           : SizedBox.shrink(),
+    );
+  }
+}
+
+class MediaImage extends StatefulWidget {
+  final String imageUrl;
+  final String? cacheKey;
+  final BoxFit fit;
+  final int? maxWidth;
+  final int? maxHeight;
+  final Duration fadeInDuration;
+  final Widget? placeholder;
+  final Widget? errorWidget;
+
+  // Tracks images that have already faded in this session
+  static final Set<String> _loadedKeys = {};
+
+  const MediaImage({
+    super.key,
+    required this.imageUrl,
+    this.cacheKey,
+    this.fit = BoxFit.cover,
+    this.maxWidth,
+    this.maxHeight,
+    this.fadeInDuration = const Duration(milliseconds: 300),
+    this.placeholder,
+    this.errorWidget,
+  });
+
+  @override
+  State<MediaImage> createState() => _MediaImageState();
+}
+
+class _MediaImageState extends State<MediaImage> {
+  String get _effectiveKey => widget.cacheKey ?? widget.imageUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final alreadySeen = MediaImage._loadedKeys.contains(_effectiveKey);
+
+    return Image(
+      image: CachedNetworkImageProvider(
+        widget.imageUrl,
+        cacheKey: widget.cacheKey,
+        maxWidth: widget.maxWidth,
+        maxHeight: widget.maxHeight,
+      ),
+      fit: widget.fit,
+      gaplessPlayback: true,
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        // Skip fade-in completely if we've already shown this image once
+        if (alreadySeen || wasSynchronouslyLoaded) {
+          return child;
+        }
+
+        final isLoaded = frame != null;
+        if (isLoaded) {
+          MediaImage._loadedKeys.add(_effectiveKey);
+        }
+
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            if (widget.placeholder != null && !isLoaded) widget.placeholder!,
+            AnimatedOpacity(
+              opacity: isLoaded ? 1.0 : 0.0,
+              duration: widget.fadeInDuration,
+              curve: Curves.easeOut,
+              child: child,
+            ),
+          ],
+        );
+      },
+      errorBuilder: (context, error, stackTrace) {
+        return widget.errorWidget ?? const SizedBox.shrink();
+      },
     );
   }
 }
