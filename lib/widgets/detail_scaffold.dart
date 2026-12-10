@@ -130,6 +130,7 @@ class _DetailScaffoldState<T> extends ConsumerState<DetailScaffold<T>> {
                       platform: .windows,
                     ),
                     child: SilkyCustomScrollView(
+                      scrollCacheExtent: ScrollCacheExtent.viewport(2),
                       scrollSpeed: 1.5,
                       controller: scrollController,
                       slivers: [
