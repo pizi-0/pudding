@@ -57,144 +57,146 @@ class _MediaCardState extends State<MediaCard> {
     final style = theme.style;
 
     return RepaintBoundary(
-      child: FocusedMenu(
-        menuBuilder: widget.menuBuilder,
-        builder: (shown, controller, child) {
-          return LayoutBuilder(
-            builder: (context, size) {
-              final height = size.maxHeight;
+      child: Stack(
+        children: [
+          FocusedMenu(
+            menuBuilder: widget.menuBuilder,
+            builder: (shown, controller, child) {
+              return LayoutBuilder(
+                builder: (context, size) {
+                  final height = size.maxHeight;
 
-              return Column(
-                children: [
-                  Expanded(
-                    child: FButton.raw(
-                      onHoverChange: (value) => setState(() => hover = value),
-                      onFocusChange: (value) => setState(() => hover = value),
-                      onSecondaryPress: widget.disableFocusedMenu
-                          ? null
-                          : controller.toggle,
-                      onLongPress: widget.disableFocusedMenu
-                          ? null
-                          : controller.toggle,
-                      variant: .outline,
-                      onPress: widget.onPressed,
-                      style: .delta(
-                        decoration: .delta([
-                          .all(
-                            .boxDelta(
-                              border: .all(
-                                color: widget.selected
-                                    ? theme.colors.primary
-                                    : theme.colors.border,
-                                width: 2,
-                              ),
-                            ),
-                          ),
-                        ]),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(2.0),
+                  return Column(
+                    children: [
+                      Expanded(
                         child: ClipRRect(
-                          borderRadius: style.borderRadius.sm,
-                          child: Container(
-                            color: Colors.black,
-                            child: Stack(
-                              fit: .expand,
-                              children: [
-                                Positioned(
-                                  left: -1,
-                                  top: -1,
-                                  right: -1,
-                                  bottom: -1,
-                                  child: AnimatedOpacity(
-                                    duration: kDefaultAnimationDuration,
-                                    opacity: widget.dimPlayed && !hover
-                                        ? 0.4
-                                        : hover
-                                        ? 0.6
-                                        : 1,
-                                    child: AnimatedScale(
-                                      duration: kDefaultAnimationDuration,
-                                      alignment: .bottomCenter,
-                                      scale: hover ? 1.01 : 1,
-                                      child: MediaImage(
-                                        cacheKey: item.isPlaceholder
-                                            ? item.logoTag
-                                            : item.getImageTag(type: imageType),
-                                        imageUrl: item.isPlaceholder
-                                            ? item.getLogo()
-                                            : item.getImage(type: imageType),
-                                        maxHeight: height.ceil(),
-                                        errorWidget: Center(
-                                          child: Icon(
-                                            FPhosphorBoldIcons.imageBroken,
-                                          ),
-                                        ),
+                          borderRadius: style.borderRadius.md,
+                          child: ShaderMask(
+                            shaderCallback: (rect) => LinearGradient(
+                              colors: [
+                                Colors.transparent,
+                                theme.colors.background,
+                              ],
+                              begin: .center,
+                              end: .bottomCenter,
+                            ).createShader(rect),
+                            blendMode: hover ? .xor : .dst,
+                            child: FButton.raw(
+                              onHoverChange: (value) =>
+                                  setState(() => hover = value),
+                              onFocusChange: (value) =>
+                                  setState(() => hover = value),
+                              onSecondaryPress: widget.disableFocusedMenu
+                                  ? null
+                                  : controller.toggle,
+                              onLongPress: widget.disableFocusedMenu
+                                  ? null
+                                  : controller.toggle,
+                              variant: .outline,
+                              onPress: widget.onPressed,
+                              style: .delta(
+                                decoration: .delta([
+                                  .all(
+                                    .boxDelta(
+                                      border: .all(
+                                        color: widget.selected
+                                            ? theme.colors.primary
+                                            : theme.colors.border,
+                                        width: 2,
                                       ),
                                     ),
                                   ),
-                                ),
-
-                                Positioned.fill(
-                                  child: Align(
-                                    alignment: Alignment.bottomCenter,
-                                    child: AnimatedContainer(
-                                      duration: kDefaultAnimationDuration,
-                                      height: 52,
-                                      decoration: shown
-                                          ? null
-                                          : BoxDecoration(
-                                              color: Colors.transparent, // Solid overlay shadow
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: theme.colors.background
-                                                      .withAlpha(245),
-                                                  blurRadius:
-                                                      height / (hover ? 3 : 4),
-                                                  spreadRadius:
-                                                      height / (hover ? 3 : 4), // This blur mimics the soft edge of a gradient!
-                                                  offset: const Offset(0, 52),
+                                ]),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(2.0),
+                                child: ClipRRect(
+                                  borderRadius: style.borderRadius.sm,
+                                  child: AnimatedContainer(
+                                    duration: kDefaultAnimationDuration,
+                                    color: Colors.black,
+                                    child: Stack(
+                                      fit: .expand,
+                                      children: [
+                                        Positioned(
+                                          left: -1,
+                                          top: -1,
+                                          right: -1,
+                                          bottom: -1,
+                                          child: AnimatedOpacity(
+                                            duration: kDefaultAnimationDuration,
+                                            opacity: widget.dimPlayed ? 0.4 : 1,
+                                            child: AnimatedScale(
+                                              duration:
+                                                  kDefaultAnimationDuration,
+                                              alignment: .bottomCenter,
+                                              scale: hover ? 1.01 : 1,
+                                              child: MediaImage(
+                                                cacheKey: item.isPlaceholder
+                                                    ? item.logoTag
+                                                    : item.getImageTag(
+                                                        type: imageType,
+                                                      ),
+                                                imageUrl: item.isPlaceholder
+                                                    ? item.getLogo()
+                                                    : item.getImage(
+                                                        type: imageType,
+                                                      ),
+                                                maxHeight: height.ceil(),
+                                                errorWidget: Center(
+                                                  child: Icon(
+                                                    FPhosphorBoldIcons
+                                                        .imageBroken,
+                                                  ),
                                                 ),
-                                              ],
+                                              ),
                                             ),
+                                          ),
+                                        ),
+                                        Align(
+                                          alignment: .bottomStart,
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(8.0),
+                                            child: ProgressIndicator(item: item)
+                                                .fadeOut(
+                                                  animate: shown,
+                                                  duration:
+                                                      kDefaultAnimationDuration,
+                                                ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
-                                Positioned.fill(
-                                  bottom: -1,
-                                  top: -1,
-                                  left: -1,
-                                  right: -1,
-                                  child: AnimatedSwitcher(
-                                    duration: kDefaultAnimationDuration,
-                                    child: shown
-                                        ? SizedBox()
-                                        : InfoLayer(
-                                            item: item,
-                                            hover: hover,
-                                            isNext: widget.isNext,
-                                            showSeriesName:
-                                                widget.showSeriesName,
-                                          ),
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                  if (widget.bottom != null)
-                    AnimatedSize(
-                      duration: kDefaultAnimationDuration,
-                      child: widget.bottom!,
-                    ),
-                ],
+                      SizedBox(height: 50),
+                    ],
+                  );
+                },
               );
             },
-          );
-        },
+          ),
+          Positioned.fill(
+            bottom: -1,
+            top: -1,
+            left: -1,
+            right: -1,
+            child: AnimatedSwitcher(
+              duration: kDefaultAnimationDuration,
+              child: InfoLayer(
+                item: item,
+                hover: hover,
+                isNext: widget.isNext,
+                showSeriesName: widget.showSeriesName,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -220,77 +222,108 @@ class InfoLayer extends StatelessWidget {
     final missing = item.isMissing;
     final upcoming = item.isUpcoming;
 
-    return Padding(
-      padding: const EdgeInsets.all(9),
-      child: Column(
-        spacing: 4,
-        crossAxisAlignment: .start,
-        mainAxisSize: .min,
-        children: [
-          Row(
-            children: [
-              if (missing)
-                FBadge(variant: .destructive, child: Text('Missing')),
-              if (upcoming)
-                FBadge(variant: .secondary, child: Text('Upcoming')),
-              Spacer(),
-              Align(
-                alignment: .centerRight,
-                child: FavoriteIndicator(item: item),
-              ),
-            ],
-          ),
-          Spacer(),
-          ProgressIndicator(item: item).fadeOut(
-            animate: hover,
-            duration: kDefaultAnimationDuration,
-          ),
-          Row(
-            spacing: 4,
-            crossAxisAlignment: .end,
-            children: [
-              Expanded(
-                child: AnimatedSize(
-                  duration: kDefaultAnimationDuration,
-                  alignment: .topCenter,
-                  child: Column(
-                    crossAxisAlignment: .start,
-                    children: [
-                      Text(
-                        item.getTitle(),
-                        maxLines: hover ? 5 : 1,
-                        overflow: .ellipsis,
-                      ).bold(),
-                    ],
+    return Stack(
+      children: [
+        // Positioned(
+        //   top: -1,
+        //   bottom: -1,
+        //   right: -1,
+        //   left: -1,
+        //   child: IgnorePointer(
+        //     child: AnimatedContainer(
+        //       duration: kDefaultAnimationDuration,
+        //       decoration: BoxDecoration(
+        //         gradient: LinearGradient(
+        //           colors: [
+        //             Colors.transparent,
+        //             theme.colors.background,
+        //           ],
+        //           begin: hover ? .topCenter : .bottomCenter,
+        //           end: .bottomCenter,
+        //         ),
+        //       ),
+        //     ),
+        //   ),
+        // ),
+        Column(
+          spacing: 4,
+          crossAxisAlignment: .start,
+          mainAxisSize: .min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(9.0),
+              child: Row(
+                children: [
+                  if (missing)
+                    FBadge(variant: .destructive, child: Text('Missing')),
+                  if (upcoming)
+                    FBadge(variant: .secondary, child: Text('Upcoming')),
+                  Spacer(),
+                  Align(
+                    alignment: .centerRight,
+                    child: FavoriteIndicator(item: item),
                   ),
-                ),
-              ),
-              if (!placeholder) PlayedIndicator(item: item, isNext: isNext),
-            ],
-          ),
-          DefaultTextStyle(
-            style: theme.typography.body.xs.copyWith(
-              color: theme.colors.foreground.withAlpha(
-                200,
+                ],
               ),
             ),
-            child: Row(
-              mainAxisAlignment: .spaceBetween,
-              children: [
-                if (_getYear(context) != null && !showSeriesName)
-                  Text(_getYear(context)!),
-                if (showSeriesName) Text(item.seriesName ?? ''),
-                if (item.getCommunityRating() != null)
-                  StarRatingContainer(
-                    rating: item.getCommunityRating()!.toStringAsFixed(
-                      2,
+            Spacer(),
+            Padding(
+              padding: const EdgeInsets.all(9.0),
+              child: Column(
+                spacing: 4,
+                children: [
+                  IgnorePointer(
+                    child: Row(
+                      spacing: 4,
+                      crossAxisAlignment: .end,
+                      children: [
+                        Expanded(
+                          child: AnimatedSize(
+                            duration: kDefaultAnimationDuration,
+                            alignment: .topCenter,
+                            child: Column(
+                              crossAxisAlignment: .start,
+                              children: [
+                                Text(
+                                  item.getTitle(),
+                                  maxLines: hover ? 5 : 1,
+                                  overflow: .ellipsis,
+                                ).bold(),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (!placeholder)
+                          PlayedIndicator(item: item, isNext: isNext),
+                      ],
                     ),
                   ),
-              ],
+                  DefaultTextStyle(
+                    style: theme.typography.body.xs.copyWith(
+                      color: theme.colors.foreground.withAlpha(
+                        200,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: .spaceBetween,
+                      children: [
+                        Text(_getYear(context) ?? ''),
+                        if (showSeriesName) Text(item.seriesName ?? ''),
+                        if (item.getCommunityRating() != null)
+                          StarRatingContainer(
+                            rating: item.getCommunityRating()!.toStringAsFixed(
+                              2,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 
