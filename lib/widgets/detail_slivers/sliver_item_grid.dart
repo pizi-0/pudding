@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pudding/const/const.dart';
 import 'package:pudding/models/settings/library/user_view_prefs.dart';
 import 'package:pudding/providers/settings_provider.dart';
+import 'package:pudding/screens/library/widget/sliver_library_item_grid.dart';
 import 'package:pudding/widgets/focused_menu/menu_items.dart';
 import 'package:pudding/widgets/media_card.dart';
 
@@ -36,12 +37,10 @@ class SliverItemGrid extends ConsumerWidget {
 
     return SliverGrid.builder(
       itemCount: items.length,
-      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+      gridDelegate: SliverGridDelegateWithMediaCard(
         maxCrossAxisExtent: prefs.itemWidth(viewType).toDouble(),
-        childAspectRatio: viewType == .poster
+        imageAspectRatio: viewType == .poster
             ? kPosterAspectRatio
-            : showBottom
-            ? 16 / 14
             : kThumbAspectRatio,
         mainAxisSpacing: 10,
         crossAxisSpacing: 10,

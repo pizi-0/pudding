@@ -1,6 +1,10 @@
+import 'dart:math';
+
 import 'package:awesome_extensions/awesome_extensions.dart'
     show StringExtension;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart'
+    show SliverGridRegularTileLayout, SliverGridLayout, SliverConstraints;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
@@ -75,11 +79,12 @@ class _SliverLibraryItemGridState extends ConsumerState<SliverLibraryItemGrid> {
         SliverGrid.builder(
           key: ValueKey(widget.id),
           itemCount: data.items.length,
-          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+          gridDelegate: SliverGridDelegateWithMediaCard(
             maxCrossAxisExtent: prefs
                 .itemWidth(prefs.viewType(widget.id))
                 .toDouble(),
-            childAspectRatio: prefs.aspectRatio(widget.id),
+            imageAspectRatio: prefs.aspectRatio(widget.id),
+            footerHeight: 46,
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
           ),
@@ -415,5 +420,58 @@ class SliverRadioState<T> extends State<SliverRadio<T>> {
         ],
       ),
     );
+  }
+}
+
+class SliverGridDelegateWithMediaCard extends SliverGridDelegate {
+  final double maxCrossAxisExtent;
+  final double imageAspectRatio;
+  final double footerHeight;
+  final double mainAxisSpacing;
+  final double crossAxisSpacing;
+
+  const SliverGridDelegateWithMediaCard({
+    required this.maxCrossAxisExtent,
+    required this.imageAspectRatio,
+    this.footerHeight = 46.0,
+    this.mainAxisSpacing = 10.0,
+    this.crossAxisSpacing = 10.0,
+  });
+
+  @override
+  SliverGridLayout getLayout(SliverConstraints constraints) {
+    final crossAxisCount = max(
+      1,
+      ((constraints.crossAxisExtent + crossAxisSpacing) /
+              (maxCrossAxisExtent + crossAxisSpacing))
+          .ceil(),
+    );
+
+    final usableCrossAxisExtent = max(
+      0.0,
+      constraints.crossAxisExtent - crossAxisSpacing * (crossAxisCount - 1),
+    );
+
+    final childCrossAxisExtent = usableCrossAxisExtent / crossAxisCount;
+    final imageHeight = childCrossAxisExtent / imageAspectRatio;
+    final childMainAxisExtent = imageHeight + footerHeight;
+
+    return SliverGridRegularTileLayout(
+      crossAxisCount: crossAxisCount,
+      mainAxisStride: childMainAxisExtent + mainAxisSpacing,
+      crossAxisStride: childCrossAxisExtent + crossAxisSpacing,
+      childMainAxisExtent: childMainAxisExtent,
+      childCrossAxisExtent: childCrossAxisExtent,
+      reverseCrossAxis: axisDirectionIsReversed(constraints.crossAxisDirection),
+    );
+  }
+
+  @override
+  bool shouldRelayout(covariant SliverGridDelegateWithMediaCard oldDelegate) {
+    return oldDelegate.maxCrossAxisExtent != maxCrossAxisExtent ||
+        oldDelegate.imageAspectRatio != imageAspectRatio ||
+        oldDelegate.footerHeight != footerHeight ||
+        oldDelegate.mainAxisSpacing != mainAxisSpacing ||
+        oldDelegate.crossAxisSpacing != crossAxisSpacing;
   }
 }

@@ -3,9 +3,11 @@ import 'package:awesome_extensions/awesome_extensions.dart'
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:pudding/const/const.dart';
 import 'package:pudding/providers/settings_provider.dart';
 import 'package:pudding/screens/detail_screens/tvshow_detail/widgets/season_selector.dart';
 import 'package:pudding/screens/detail_screens/tvshow_detail/provider/tvshow_state_provider.dart';
+import 'package:pudding/screens/library/widget/sliver_library_item_grid.dart';
 import 'package:pudding/utils/jellyfin_item_extensions.dart';
 import 'package:pudding/utils/scroll_to_key_extension.dart';
 import 'package:pudding/widgets/focused_menu/menu_items.dart';
@@ -56,11 +58,11 @@ class SliverEpisodes extends ConsumerWidget {
 
             return SliverGrid.builder(
               itemCount: data.episodes.length,
-              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+              gridDelegate: SliverGridDelegateWithMediaCard(
                 maxCrossAxisExtent: prefs.itemWidth(.thumb).toDouble(),
                 mainAxisSpacing: 10,
                 crossAxisSpacing: 10,
-                childAspectRatio: 16 / 14,
+                imageAspectRatio: kThumbAspectRatio,
               ),
               itemBuilder: (context, index) {
                 final tv = data.episodes[index];
