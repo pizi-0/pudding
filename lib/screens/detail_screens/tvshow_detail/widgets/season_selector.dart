@@ -8,6 +8,7 @@ import 'package:forui_phosphor/forui_phosphor.dart';
 import 'package:morphnext/morphnext.dart';
 import 'package:pudding/const/const.dart';
 import 'package:pudding/screens/detail_screens/tvshow_detail/provider/tvshow_state_provider.dart';
+import 'package:pudding/screens/library/widget/sliver_library_item_grid.dart';
 import 'package:pudding/widgets/media_card.dart';
 
 class SeasonSelector extends ConsumerStatefulWidget {
@@ -137,11 +138,11 @@ class _SeasonSelectorState extends ConsumerState<SeasonSelector> {
               itemCount: data.seasons.length,
               shrinkWrap: true,
               padding: .all(10),
-              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+              gridDelegate: SliverGridDelegateWithMediaCard(
                 maxCrossAxisExtent: 200,
                 mainAxisSpacing: 10,
                 crossAxisSpacing: 10,
-                childAspectRatio: kPosterAspectRatio,
+                imageAspectRatio: kPosterAspectRatio,
               ),
               itemBuilder: (context, index) {
                 final season = data.seasons.elementAt(index);

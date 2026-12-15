@@ -9,10 +9,12 @@ import 'package:forui/forui.dart';
 import 'package:forui_phosphor/forui_phosphor.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pudding/const/const.dart';
 import 'package:pudding/screens/home/home_provider.dart';
 import 'package:pudding/screens/home/providers/showcase_provider.dart';
 import 'package:pudding/screens/home/widgets/library_card.dart';
 import 'package:pudding/screens/home/widgets/showcase_backdrop.dart';
+import 'package:pudding/screens/library/widget/sliver_library_item_grid.dart';
 import 'package:pudding/utils/jellyfin_item_extensions.dart';
 import 'package:pudding/utils/jellyfin_item_navigator.dart';
 import 'package:pudding/widgets/detail_scaffold.dart';
@@ -102,9 +104,9 @@ class _HomeState extends ConsumerState<Home> {
                 slivers: [
                   SliverGrid.builder(
                     itemCount: data.continueWatching.length,
-                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                    gridDelegate: SliverGridDelegateWithMediaCard(
                       maxCrossAxisExtent: 350,
-                      childAspectRatio: 16 / 10,
+                      imageAspectRatio: kThumbAspectRatio,
                       mainAxisSpacing: 10,
                       crossAxisSpacing: 10,
                     ),
@@ -142,9 +144,9 @@ class _HomeState extends ConsumerState<Home> {
                 slivers: [
                   SliverGrid.builder(
                     itemCount: data.nextup.length,
-                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                    gridDelegate: SliverGridDelegateWithMediaCard(
                       maxCrossAxisExtent: 350,
-                      childAspectRatio: 16 / 10,
+                      imageAspectRatio: 16 / 10,
                       mainAxisSpacing: 10,
                       crossAxisSpacing: 10,
                     ),
