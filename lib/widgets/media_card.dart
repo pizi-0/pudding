@@ -59,17 +59,17 @@ class _MediaCardState extends State<MediaCard> {
     return RepaintBoundary(
       child: Stack(
         children: [
-          FocusedMenu(
-            menuBuilder: widget.menuBuilder,
-            builder: (shown, controller, child) {
-              return LayoutBuilder(
-                builder: (context, size) {
-                  final height = size.maxHeight;
+          Column(
+            children: [
+              Expanded(
+                child: FocusedMenu(
+                  menuBuilder: widget.menuBuilder,
+                  builder: (shown, controller, child) {
+                    return LayoutBuilder(
+                      builder: (context, size) {
+                        final height = size.maxHeight;
 
-                  return Column(
-                    children: [
-                      Expanded(
-                        child: ClipRRect(
+                        return ClipRRect(
                           borderRadius: style.borderRadius.md,
                           child: ShaderMask(
                             shaderCallback: (rect) => LinearGradient(
@@ -156,9 +156,13 @@ class _MediaCardState extends State<MediaCard> {
                                         Align(
                                           alignment: .bottomStart,
                                           child: Padding(
-                                            padding: const EdgeInsets.all(8.0),
-                                            child: ProgressIndicator(item: item)
-                                                .fadeOut(
+                                            padding: const EdgeInsets.all(
+                                              8.0,
+                                            ),
+                                            child:
+                                                ProgressIndicator(
+                                                  item: item,
+                                                ).fadeOut(
                                                   animate: shown,
                                                   duration:
                                                       kDefaultAnimationDuration,
@@ -172,15 +176,16 @@ class _MediaCardState extends State<MediaCard> {
                               ),
                             ),
                           ),
-                        ),
-                      ),
-                      SizedBox(height: 50),
-                    ],
-                  );
-                },
-              );
-            },
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+              SizedBox(height: 50),
+            ],
           ),
+
           Positioned.fill(
             bottom: -1,
             top: -1,
@@ -307,8 +312,15 @@ class InfoLayer extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: .spaceBetween,
                       children: [
-                        Text(_getYear(context) ?? ''),
-                        if (showSeriesName) Text(item.seriesName ?? ''),
+                        if (showSeriesName)
+                          Flexible(
+                            child: Text(
+                              item.seriesName ?? '',
+                              overflow: .ellipsis,
+                            ),
+                          )
+                        else
+                          Text(_getYear(context) ?? ''),
                         if (item.getCommunityRating() != null)
                           StarRatingContainer(
                             rating: item.getCommunityRating()!.toStringAsFixed(
