@@ -47,8 +47,32 @@ class MediaCard extends StatefulWidget {
   State<MediaCard> createState() => _MediaCardState();
 }
 
-class _MediaCardState extends State<MediaCard> {
+class _MediaCardState extends State<MediaCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _animationController = AnimationController(
+    vsync: this,
+    duration: kDefaultAnimationDuration,
+  );
+
+  late final Animation<double> _alignment = Tween<double>(begin: 1, end: -1)
+      .animate(
+        _animationController,
+      );
+
+  late final Animation<double> _scale = Tween<double>(
+    begin: 1,
+    end: 1.02,
+  ).animate(_animationController);
+
   bool hover = false;
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
@@ -71,110 +95,119 @@ class _MediaCardState extends State<MediaCard> {
 
                         return ClipRRect(
                           borderRadius: style.borderRadius.md,
-                          child: ShaderMask(
-                            shaderCallback: (rect) => LinearGradient(
-                              colors: [
-                                Colors.transparent,
-                                theme.colors.background,
-                              ],
-                              begin: .center,
-                              end: .bottomCenter,
-                            ).createShader(rect),
-                            blendMode: hover ? .xor : .dst,
-                            child: FButton.raw(
-                              onHoverChange: (value) =>
-                                  setState(() => hover = value),
-                              onFocusChange: (value) =>
-                                  setState(() => hover = value),
-                              onSecondaryPress: widget.disableFocusedMenu
-                                  ? null
-                                  : controller.toggle,
-                              onLongPress: widget.disableFocusedMenu
-                                  ? null
-                                  : controller.toggle,
-                              variant: .outline,
-                              onPress: widget.onPressed,
-                              style: .delta(
-                                decoration: .delta([
-                                  .all(
-                                    .boxDelta(
-                                      border: .all(
-                                        color: widget.selected
-                                            ? theme.colors.primary
-                                            : theme.colors.border,
-                                        width: 2,
+                          child: AnimatedBuilder(
+                            animation: Listenable.merge([_alignment, _scale]),
+                            builder: (context, child) {
+                              return ShaderMask(
+                                shaderCallback: (rect) => LinearGradient(
+                                  colors: [
+                                    Colors.transparent,
+                                    Colors.white,
+                                  ],
+                                  begin: Alignment(0, _alignment.value),
+                                  end: .bottomCenter,
+                                ).createShader(rect),
+                                blendMode: .dstOut,
+                                child: FButton.raw(
+                                  onHoverChange: (value) {
+                                    if (value) {
+                                      _animationController.forward();
+                                    } else {
+                                      _animationController.reverse();
+                                    }
+                                  },
+                                  onFocusChange: (value) =>
+                                      setState(() => hover = value),
+                                  onSecondaryPress: widget.disableFocusedMenu
+                                      ? null
+                                      : controller.toggle,
+                                  onLongPress: widget.disableFocusedMenu
+                                      ? null
+                                      : controller.toggle,
+                                  variant: .outline,
+                                  onPress: widget.onPressed,
+                                  style: .delta(
+                                    decoration: .delta([
+                                      .all(
+                                        .boxDelta(
+                                          border: .all(
+                                            color: widget.selected
+                                                ? theme.colors.primary
+                                                : theme.colors.border,
+                                            width: 2,
+                                          ),
+                                        ),
                                       ),
-                                    ),
+                                    ]),
                                   ),
-                                ]),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(2.0),
-                                child: ClipRRect(
-                                  borderRadius: style.borderRadius.sm,
-                                  child: AnimatedContainer(
-                                    duration: kDefaultAnimationDuration,
-                                    color: Colors.black,
-                                    child: Stack(
-                                      fit: .expand,
-                                      children: [
-                                        Positioned(
-                                          left: -1,
-                                          top: -1,
-                                          right: -1,
-                                          bottom: -1,
-                                          child: AnimatedOpacity(
-                                            duration: kDefaultAnimationDuration,
-                                            opacity: widget.dimPlayed ? 0.4 : 1,
-                                            child: AnimatedScale(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(2.0),
+                                    child: ClipRRect(
+                                      borderRadius: style.borderRadius.sm,
+                                      child: Stack(
+                                        fit: .expand,
+                                        children: [
+                                          Positioned(
+                                            left: -1,
+                                            top: -1,
+                                            right: -1,
+                                            bottom: -1,
+                                            child: AnimatedOpacity(
                                               duration:
                                                   kDefaultAnimationDuration,
-                                              alignment: .bottomCenter,
-                                              scale: hover ? 1.01 : 1,
-                                              child: MediaImage(
-                                                cacheKey: item.isPlaceholder
-                                                    ? item.logoTag
-                                                    : item.getImageTag(
-                                                        type: imageType,
-                                                      ),
-                                                imageUrl: item.isPlaceholder
-                                                    ? item.getLogo()
-                                                    : item.getImage(
-                                                        type: imageType,
-                                                      ),
-                                                maxHeight: height.ceil(),
-                                                errorWidget: Center(
-                                                  child: Icon(
-                                                    FPhosphorBoldIcons
-                                                        .imageBroken,
+                                              opacity: widget.dimPlayed
+                                                  ? 0.4
+                                                  : 1,
+                                              child: Transform.scale(
+                                                scale: _scale.value,
+                                                child: MediaImage(
+                                                  fit: item.isPlaceholder
+                                                      ? .contain
+                                                      : .cover,
+                                                  cacheKey: item.isPlaceholder
+                                                      ? item.logoTag
+                                                      : item.getImageTag(
+                                                          type: imageType,
+                                                        ),
+                                                  imageUrl: item.isPlaceholder
+                                                      ? item.getLogo()
+                                                      : item.getImage(
+                                                          type: imageType,
+                                                        ),
+                                                  maxHeight: height.ceil(),
+                                                  errorWidget: Center(
+                                                    child: Icon(
+                                                      FPhosphorBoldIcons
+                                                          .imageBroken,
+                                                    ),
                                                   ),
                                                 ),
                                               ),
                                             ),
                                           ),
-                                        ),
-                                        Align(
-                                          alignment: .bottomStart,
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(
-                                              8.0,
+                                          Align(
+                                            alignment: .bottomStart,
+                                            child: Padding(
+                                              padding: const EdgeInsets.all(
+                                                8.0,
+                                              ),
+                                              child:
+                                                  ProgressIndicator(
+                                                    item: item,
+                                                  ).fadeOut(
+                                                    animate: shown,
+                                                    duration:
+                                                        kDefaultAnimationDuration,
+                                                  ),
                                             ),
-                                            child:
-                                                ProgressIndicator(
-                                                  item: item,
-                                                ).fadeOut(
-                                                  animate: shown,
-                                                  duration:
-                                                      kDefaultAnimationDuration,
-                                                ),
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            ),
+                              );
+                            },
                           ),
                         );
                       },
@@ -191,11 +224,11 @@ class _MediaCardState extends State<MediaCard> {
             top: -1,
             left: -1,
             right: -1,
-            child: AnimatedSwitcher(
-              duration: kDefaultAnimationDuration,
-              child: InfoLayer(
+            child: AnimatedBuilder(
+              animation: _alignment,
+              builder: (context, child) => InfoLayer(
                 item: item,
-                hover: hover,
+                hover: _animationController.isForwardOrCompleted,
                 isNext: widget.isNext,
                 showSeriesName: widget.showSeriesName,
               ),
