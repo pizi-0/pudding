@@ -7,7 +7,7 @@ import 'package:pudding/screens/detail_screens/folder_detail/model/folder_screen
 import '../../../../services/di.dart';
 
 class FolderStateNotifier extends AsyncNotifier<FolderScreenState> {
-  final limit = 50;
+  final limit = 100;
 
   final client = services<JellyfinClient>();
 

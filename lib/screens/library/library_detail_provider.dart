@@ -11,7 +11,7 @@ import 'package:pudding/services/di.dart';
 import 'package:pudding/utils/jellyfin_view_extension.dart';
 
 class LibraryNotifier extends AsyncNotifier<LibraryData> {
-  final limit = 50;
+  final limit = 100;
   final String id;
   LibraryNotifier({required this.id});
   final client = services<JellyfinClient>();
