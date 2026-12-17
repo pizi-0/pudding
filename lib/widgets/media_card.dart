@@ -451,7 +451,7 @@ class PlayedIndicator extends ConsumerWidget {
       return Icon(FPhosphorBoldIcons.checks, color: Colors.green);
     }
 
-    if (item.isSeries || item.isSeason || item.isBoxsets) {
+    if (item.isSeries || item.isSeason || item.isBoxsets || item.isFolder) {
       return Row(
         spacing: 4,
         children: [
